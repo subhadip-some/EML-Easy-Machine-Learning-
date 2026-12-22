@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <title>EML — Easy Machine Learning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <div class="crt-overlay" aria-hidden="true"></div>
+  <div class="app-shell">
+    <header class="terminal-titlebar">
+      <div class="window-controls" aria-hidden="true"><span class="dot red"></span><span class="dot amber"></span><span class="dot green"></span></div>
+      <div class="terminal-path"><strong>eml</strong>@workspace: ~/machine-learning</div>
+      <nav class="terminal-nav" aria-label="Workspace navigation">
+        <a href="#uploadPanel">~/data</a>
+        <a href="#trainingPanel">~/train</a>
+        <a href="#resultsPanel">~/results</a>
+      </nav>
+      <div class="terminal-status"><i></i> session active</div>
+    </header>
+    <main class="terminal-session">
+      <section class="workspace-section" id="workspace">
+        <div class="workspace-heading">
+          <div>
+            <div class="eyebrow">eml~/workspace $ ./start --guided</div>
+            <h2 class="terminal-title">Easy Machine Learning<span class="block-cursor"></span></h2>
+          </div>
+          <div class="workspace-status"><span class="status-dot"></span><span id="workspaceStatus">Waiting for a
+              dataset</span></div>
+        </div>
+
+        <div class="workspace-layout">
+          <aside class="side-steps">
+            <div class="side-label">./workflow</div>
+            <a class="side-step active" href="#uploadPanel"><span>01</span> Dataset <b>↗</b></a>
+            <a class="side-step" href="#targetPanel"><span>02</span> Target & task</a>
+            <a class="side-step" href="#trainingPanel"><span>03</span> Training</a>
+            <a class="side-step" href="#resultsPanel"><span>04</span> Results</a>
+            <div class="side-tip"><b>[i] quick tip</b>
+              <p>Use a cleaned CSV for the most reliable training run.</p>
+            </div>
+          </aside>
+
+          <div class="workspace-main">
+            <section class="panel upload-panel" id="uploadPanel">
+              <div class="panel-heading">
+                <div><span class="panel-kicker">STEP 01</span>
+                  <h3>Bring your dataset</h3>
+                  <p>Upload the CSV file you prepared during EDA.</p>
+                </div><span class="panel-icon">↥</span>
+              </div>
+              <label class="dropzone" id="dropzone" for="datasetFile">
+                <input type="file" id="datasetFile" accept=".csv,text/csv" hidden>
+                <span class="upload-symbol">↥</span><strong>Drop your CSV file here</strong><span>or <u>browse files</u>
+                  from your device</span>
+                <small>CSV files only · Maximum size 16 MB</small>
+              </label>
+              <div class="file-row hidden" id="fileRow"><span class="file-badge">CSV</span>
+                <div class="file-details"><b id="fileName">dataset.csv</b><small id="fileMeta">Ready to upload</small>
+                </div><button class="text-btn" id="removeFile" type="button">Remove</button>
+              </div>
+              <div class="panel-footer"><span id="uploadMessage" class="inline-message">Your original file will not be
+                  modified.</span><button class="primary-btn compact" id="uploadBtn" type="button" disabled>Upload
+                  dataset <span>→</span></button></div>
+            </section>
+
+            <section class="panel hidden" id="overviewPanel">
+              <div class="panel-heading">
+                <div><span class="panel-kicker">DATASET OVERVIEW</span>
+                  <h3 id="datasetTitle">Your dataset</h3>
+                  <p>A quick look at the data you uploaded.</p>
+                </div><span class="tag tag-success">Uploaded</span>
+              </div>
+              <div class="stat-grid">
+                <div class="stat-card"><span>ROWS</span><b id="rowCount">—</b><small>Records</small></div>
+                <div class="stat-card"><span>COLUMNS</span><b id="columnCount">—</b><small>Features + target</small>
+                </div>
+                <div class="stat-card"><span>MISSING VALUES</span><b id="missingCount">—</b><small>Across all
+                    columns</small></div>
+              </div>
+              <div class="table-heading">
+                <div><b>Data preview</b><span>First 10 records</span></div><span class="table-hint">Scroll horizontally
+                  to explore →</span>
+              </div>
+              <div class="table-wrap" id="previewWrap">
+                <table id="previewTable">
+                  <thead></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="column-list-wrap"><b>Column details</b>
+                <div id="columnDetails" class="column-list"></div>
+              </div>
+            </section>
+
+            <section class="panel hidden" id="targetPanel">
+              <div class="panel-heading">
+                <div><span class="panel-kicker">STEP 02</span>
+                  <h3>What do you want to predict?</h3>
+                  <p>Select your target column. EML will suggest a task based on its values.</p>
+                </div><span class="panel-icon">◎</span>
+              </div>
+              <div class="form-grid">
+                <label class="field-label">TARGET COLUMN<select id="targetSelect">
+                    <option value="">Select a target column</option>
+                  </select></label>
+                <div class="task-card"><span class="task-label">DETECTED TASK</span><b id="taskName">Waiting for
+                    target</b><small id="taskDescription">Choose a target column to detect the ML task.</small></div>
+              </div>
+              <div class="recommendation"><span class="recommend-icon">✦</span>
+                <div><b>Algorithm suggestions</b>
+                  <p id="recommendationText">Select a target column to see suggested algorithms.</p>
+                  <div id="suggestedAlgorithms" class="suggested-chips"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel hidden" id="trainingPanel">
+              <div class="panel-heading">
+                <div><span class="panel-kicker">STEP 03</span>
+                  <h3>Configure your training</h3>
+                  <p>Choose one or more algorithms to train and compare.</p>
+                </div><span class="panel-icon">⌘</span>
+              </div>
+              <div class="algorithm-heading"><b>Choose algorithms</b><span id="algorithmCount">0 selected</span></div>
+              <div class="algorithm-grid" id="algorithmGrid"></div>
+              <div class="training-options">
+                <label class="field-label">TEST SIZE <select id="testSize">
+                    <option value="0.2">20% — Recommended</option>
+                    <option value="0.1">10%</option>
+                    <option value="0.25">25%</option>
+                    <option value="0.3">30%</option>
+                  </select></label>
+                <label class="field-label">RANDOM STATE <input id="randomState" type="number" value="42" min="0"
+                    max="999999"></label>
+                <label class="toggle-field"><input type="checkbox" id="tuneModels"><span
+                    class="toggle-ui"></span><span><b>Hyperparameter tuning</b><small>Use GridSearchCV where parameters
+                      are available.</small></span></label>
+              </div>
+              <div class="panel-footer training-footer"><span id="trainingMessage" class="inline-message">Select at
+                  least one algorithm to continue.</span><button class="primary-btn compact" id="trainBtn" type="button"
+                  disabled>Train selected models <span>→</span></button></div>
+              <div class="loading-state hidden" id="trainingLoader"><span class="loader"></span><b>Training your
+                  models…</b><small>This can take a little while depending on your dataset.</small></div>
+            </section>
+
+            <section class="panel hidden" id="resultsPanel">
+              <div class="panel-heading">
+                <div><span class="panel-kicker">STEP 04</span>
+                  <h3>Model performance</h3>
+                  <p id="resultsSubtitle">Your model evaluation results will appear here.</p>
+                </div><span class="tag tag-success">Evaluation complete</span>
+              </div>
+              <div id="resultsContent"></div>
+              <div class="export-area" id="exportArea">
+                <div><span class="panel-kicker">NEXT STEP</span>
+                  <h3>Keep your best model.</h3>
+                  <p>Export a trained model and a JSON evaluation report.</p>
+                </div>
+                <div class="export-controls"><label class="field-label">MODEL TO EXPORT<select
+                      id="exportModel"></select></label><button class="primary-btn compact" id="exportBtn"
+                    type="button">Export model <span>↓</span></button></div>
+                <div id="exportMessage" class="inline-message export-message"></div>
+                <div id="downloadLinks" class="download-links hidden"></div>
+                <div id="reportPreview" class="report-preview hidden">
+                  <div class="report-preview-heading"><b>Export report</b><span>JSON</span></div>
+                  <pre id="reportContent"></pre>
+                </div>
+              </div>
+            </section>
+            <div class="workspace-footnote"><span>$ echo "eml session ready" <i class="foot-cursor"></i></span><span>main@eml · uptime 99.98%</span></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>
