@@ -61,6 +61,9 @@ def infer_task(df,target):
         return "regression"
     return "classification"
 
+def error_response(message,status = 404):
+    return jsonify({"error":message}),status
+
 def get_dataset(dataset_id):
     return DATASETS.get(dataset_id)
 
@@ -97,15 +100,48 @@ def index():
 @app.route("/api/upload", methods=["POST"])
 def upload():
     file = request.files.get("dataset")
-    if not file or not file.filename:
-        return jsonify({"error": "Please choose a CSV file."}), 400
-    if not file.filename.lower().endswith(".csv"):
-        return jsonify({"error": "Only CSV files are supported."}), 400
+    filename = file.filename
+    extension = filename.rsplit(".",1)[-1].lower()
+    supported_extensions = ["csv","xlsx","xls","json","parquet","tsv","txt"]
+
+    if extension not in supported_extensions:
+        return error_response("Unsupported file format")
 
     try:
-        df = pd.read_csv(file)
+        raw = file.stream.read()
+        file_buffer = io.BytesIO(raw)
+        if extension == "csv":
+            encodings = ["utf-8", "utf-8-sig", "latin-1", "cp1252"]
+            df = None
+
+            for encoding in encodings:
+                try:
+                    df = pd.read_csv(file_buffer,encoding = encoding)
+                    break
+                except UnicodeDecodeError:
+                    continue
+            
+        elif extension == "xlsx" or extension == "xls":
+            df = pd.read_excel(file_buffer)
+        elif extension == "json":
+            df = pd.read_json(file_buffer)
+        elif extension == "parquet":
+            df = pd.read_parquet(file_buffer)
+        elif extension == "tsv":
+            df = pd.read_csv(file_buffer, sep="\t")
+        elif extension == "txt":
+            df = pd.read_csv(file_buffer, sep=None, engine="python") 
+    except(
+        pd.errors.ParserError,
+        pd.errors.EmptyDataError,
+        UnicodeDecodeError,
+        ValueError,
+        ImportError,
+        OSError
+    ) as e:
+        return error_response(f"Could not read this file:{e}")
     except Exception as exc:
-        return jsonify({"error": f"Could not read CSV: {exc}"}), 400
+        return jsonify({"error": f"Could not read dataset: {exc}"}), 400
     if df.empty:
         return jsonify({"error": "The uploaded dataset is empty."}), 400
     if len(df.columns) != len(set(df.columns)):

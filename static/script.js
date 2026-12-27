@@ -119,7 +119,6 @@ async function api(url, options = {}) {
 async function uploadDataset() {
     const file = state.selectedFile;
     if (!file) return;
-    if (!file.name.toLowerCase().endsWith(".csv")) return showError("Please choose a CSV file.");
     if (file.size > 16 * 1024 * 1024) return showError("File is larger than the 16 MB upload limit.");
     const form = new FormData();
     form.append("dataset", file);

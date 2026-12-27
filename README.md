@@ -10,7 +10,7 @@ EML is a sequel to [EEDA](https://github.com/subhadip-some/EEDA). It builds on t
 
 ## Features
 
-- Upload CSV datasets through a browser interface
+- Upload a datasets through a browser interface
 - Preview dataset rows and inspect column data types
 - View summary statistics and missing-value information
 - Automatically infer classification or regression tasks
